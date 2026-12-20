@@ -1,7 +1,7 @@
 // src/types.ts
 
 export interface Product {
-  id: number; // Sesuaikan jika Anda menyimpan ID sebagai string
+  id: string; // Firestore document IDs are strings
   name: string;
   description: string;
   category: string;

@@ -1,73 +1,186 @@
 'use client';
 
-import { useCartStore } from '@/stores/cartStore';
 import Link from 'next/link';
-import { Trash2 } from 'lucide-react';
 import Image from 'next/image';
-import { Product } from '@/types'; // Make sure you import the base Product type
-
-// Definisikan tipe 'CartItem' di sini
-interface CartItem extends Product {
-  quantity: number;
-}
+import { Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
+import { useCartStore, type CartItem } from '@/stores/cartStore';
+import Container from '@/components/ui/Container';
+import PageHeader from '@/components/ui/PageHeader';
+import { buttonStyles } from '@/components/ui/buttonStyles';
 
 export default function CartPage() {
-  const { items, removeFromCart } = useCartStore();
+  const { items, removeFromCart, decreaseQuantity, addToCart } = useCartStore();
 
-  const totalPrice = items.reduce((total: number, item: CartItem) => total + item.price * item.quantity, 0);
+  const totalPrice = items.reduce(
+    (total: number, item: CartItem) => total + item.price * item.quantity,
+    0
+  );
+  const tax = totalPrice * 0.1;
 
   if (items.length === 0) {
     return (
-      <div className="container mx-auto p-8 text-center pt-36">
-        <h1 className="text-3xl font-bold mb-4">Keranjang Kosong</h1>
-        <p className="text-gray-500 mb-8">Sepertinya Anda belum menambahkan apa pun ke keranjang.</p>
-        <Link href="/" className="bg-pink-500 text-white font-bold py-2 px-6 rounded hover:bg-pink-600">
-          Kembali Berbelanja
-        </Link>
-      </div>
+      <section className="flex min-h-screen items-center justify-center bg-background px-6 pt-16">
+        <div className="text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-border bg-surface">
+            <ShoppingBag className="h-7 w-7 text-muted" />
+          </div>
+          <h1 className="mt-6 text-3xl font-semibold text-foreground">
+            Keranjang Kosong
+          </h1>
+          <p className="mt-2 text-muted">
+            Sepertinya Anda belum menambahkan apa pun ke keranjang.
+          </p>
+          <Link
+            href="/shop"
+            className={buttonStyles({ size: 'lg', className: 'mt-8' })}
+          >
+            Mulai Belanja
+          </Link>
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="container mx-auto p-8 pt-36">
-      <h1 className="text-3xl font-bold mb-8">Keranjang Belanja Anda</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-4">
-          {items.map((item) => (
-            <div key={item.id} className="flex items-center bg-white p-4 rounded-lg shadow-sm">
-              <div className="relative w-24 h-24 mr-4">
-                <Image 
-                  src={item.image} 
-                  alt={item.name} 
-                  fill
-                  style={{objectFit: 'cover'}}
-                  className="rounded-md"
-                />
+    <section className="min-h-screen bg-background pb-24 pt-32">
+      <Container>
+        <PageHeader
+          eyebrow="Cart"
+          title="Keranjang Belanja"
+          description="Tinjau pesanan Anda sebelum melanjutkan ke pembayaran."
+          className="mb-10"
+        />
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Cart items */}
+          <div className="space-y-4 lg:col-span-2">
+            {items.map((item) => {
+              const subtotal = item.price * item.quantity;
+              return (
+                <article
+                  key={item.id}
+                  className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center"
+                >
+                  <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-elevated sm:w-28">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="112px"
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <div className="flex flex-1 flex-col gap-3">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h2 className="font-semibold text-foreground">{item.name}</h2>
+                        <p className="mt-1 text-xs uppercase tracking-wider text-muted">
+                          {item.category}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.id)}
+                        className="rounded-full p-2 text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                        aria-label={`Hapus ${item.name} dari keranjang`}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="inline-flex items-center rounded-full border border-border">
+                        <button
+                          type="button"
+                          onClick={() => decreaseQuantity(item.id)}
+                          className="rounded-l-full p-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                          aria-label={`Kurangi jumlah ${item.name}`}
+                        >
+                          <Minus size={16} />
+                        </button>
+                        <span className="min-w-10 text-center text-sm font-medium text-foreground">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addToCart(item)}
+                          className="rounded-r-full p-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                          aria-label={`Tambah jumlah ${item.name}`}
+                        >
+                          <Plus size={16} />
+                        </button>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="text-xs text-muted">
+                          Rp {item.price.toLocaleString('id-ID')} / item
+                        </p>
+                        <p className="font-semibold text-foreground">
+                          Rp {subtotal.toLocaleString('id-ID')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Order summary */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 rounded-2xl border border-border bg-surface p-6">
+              <h2 className="border-b border-border pb-4 text-lg font-semibold text-foreground">
+                Ringkasan Pesanan
+              </h2>
+
+              <div className="my-6 space-y-3 text-sm">
+                <div className="flex justify-between text-muted">
+                  <span>Subtotal</span>
+                  <span className="text-foreground">
+                    Rp {totalPrice.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div className="flex justify-between text-muted">
+                  <span>Biaya Pengiriman</span>
+                  <span className="font-medium text-success">Gratis</span>
+                </div>
+                <div className="flex justify-between text-muted">
+                  <span>Pajak (10%)</span>
+                  <span className="text-foreground">
+                    Rp{' '}
+                    {tax.toLocaleString('id-ID', { maximumFractionDigits: 0 })}
+                  </span>
+                </div>
               </div>
-              <div className="flex-grow">
-                <h2 className="font-bold text-lg">{item.name}</h2>
-                <p className="text-sm text-gray-600">Rp {item.price.toLocaleString('id-ID')}</p>
-                <p className="text-sm text-gray-500 mt-1">Jumlah: {item.quantity}</p>
+
+              <div className="flex justify-between border-t border-border pt-4 text-lg font-semibold">
+                <span className="text-foreground">Total</span>
+                <span className="text-primary">
+                  Rp{' '}
+                  {(totalPrice + tax).toLocaleString('id-ID', {
+                    maximumFractionDigits: 0,
+                  })}
+                </span>
               </div>
-              <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:text-red-700 p-2">
-                <Trash2 size={20} />
+
+              <button
+                type="button"
+                className={buttonStyles({ size: 'lg', className: 'mt-6 w-full' })}
+              >
+                Lanjutkan ke Pembayaran
               </button>
+
+              <Link
+                href="/shop"
+                className="mt-4 block text-center text-sm font-medium text-muted transition-colors hover:text-foreground"
+              >
+                &larr; Lanjutkan Belanja
+              </Link>
             </div>
-          ))}
-        </div>
-        <div className="md:col-span-1">
-          <div className="bg-white p-6 rounded-lg shadow-sm sticky top-28">
-            <h2 className="text-xl font-bold mb-4 border-b pb-4">Ringkasan Pesanan</h2>
-            <div className="flex justify-between text-lg font-bold mb-6">
-              <span>Total</span>
-              <span>Rp {totalPrice.toLocaleString('id-ID')}</span>
-            </div>
-            <button className="w-full bg-green-500 text-white font-bold py-3 rounded-lg hover:bg-green-600 transition-colors">
-              Lanjutkan ke Pembayaran
-            </button>
           </div>
         </div>
-      </div>
-    </div>
+      </Container>
+    </section>
   );
 }

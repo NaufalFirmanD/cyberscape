@@ -1,201 +1,213 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useTheme } from 'next-themes';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Scrollbar from 'smooth-scrollbar';
 import LiquidChrome from '@/components/LiquidChrome';
 import CollectionsGrid from '@/components/CollectionsGrid';
+import { buttonStyles } from '@/components/ui/buttonStyles';
 
-// Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
 
+const showcaseItems = [
+  { label: 'Rings', image: '/images/cincin-eyes.jpg', category: 'Rings' },
+  { label: 'Bracelets', image: '/images/gelang-butterfly.jpg', category: 'Bracelets' },
+  { label: 'Necklaces', image: '/images/kalung-sun.jpg', category: 'Necklaces' },
+  { label: 'Key Chains', image: '/images/keychain-1.jpg', category: 'Keychains' },
+];
+
+const HERO_BASE_COLOR_DARK: [number, number, number] = [0.03, 0.02, 0.14];
+const HERO_BASE_COLOR_LIGHT: [number, number, number] = [0.62, 0.56, 0.88];
+
 export default function HomePage() {
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
+  const heroBaseColor =
+    resolvedTheme === 'light' ? HERO_BASE_COLOR_LIGHT : HERO_BASE_COLOR_DARK;
+
+  const showcaseRef = useRef<HTMLElement>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const scrollbarRef = useRef<Scrollbar | null>(null);
-  const blackSectionRef = useRef<HTMLDivElement>(null);
 
-  // --- INISIALISASI SMOOTH SCROLLBAR ---
   useEffect(() => {
-    if (!scrollerRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    scrollbarRef.current = Scrollbar.init(scrollerRef.current, {
-      damping: 0.1,
-      delegateTo: document,
-    });
+    const mm = gsap.matchMedia();
 
-    ScrollTrigger.scrollerProxy(scrollerRef.current, {
-      scrollTop(value) {
-        if (arguments.length) {
-          scrollbarRef.current!.scrollTop = value;
-        }
-        return scrollbarRef.current!.scrollTop;
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-        };
-      },
-    });
-
-    scrollbarRef.current.addListener(ScrollTrigger.update);
-
-    return () => {
-      if (scrollbarRef.current) {
-        scrollbarRef.current.destroy();
-      }
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
-
-  // --- ANIMASI PANEL DAN TEKS ---
-  useEffect(() => {
-    // Gunakan setTimeout agar eksekusi setelah DOM benar-benar selesai
-    const timer = setTimeout(() => {
-      if (!blackSectionRef.current || !panelRefs.current.length || !textRefs.current.length) return;
+    mm.add('(min-width: 768px)', () => {
+      if (!showcaseRef.current) return;
 
       const panels = panelRefs.current.filter(Boolean) as HTMLDivElement[];
       const texts = textRefs.current.filter(Boolean) as HTMLDivElement[];
+      if (!panels.length) return;
 
-      // Set z-index
-      gsap.set(panels, { zIndex: (i, target, targets) => targets.length - i });
-      gsap.set(texts, { zIndex: (i, target, targets) => targets.length - i });
+      gsap.set(panels, { zIndex: (i, _target, targets) => targets.length - i });
 
-      // Animasi Panel: lebar menyusut ke 0 saat scroll
       panels.forEach((panel, i) => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: blackSectionRef.current!,
-            scroller: scrollerRef.current!,
-            start: () => `top -${window.innerHeight * (i + 0.5)}`,
-            end: () => `+=${window.innerHeight}`,
-            scrub: true,
-            toggleActions: 'play none reverse none',
-            invalidateOnRefresh: true,
-          },
-        });
+        // Keep the last panel visible so the right side never goes empty.
+        if (i === panels.length - 1) return;
 
-        tl.to(panel, { width: '0%', duration: 1, ease: 'none' });
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: showcaseRef.current,
+              start: () => `top+=${i * window.innerHeight} top`,
+              end: () => `+=${window.innerHeight}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(panel, { width: '0%', ease: 'none' });
       });
 
-      // Animasi Teks: slide dari kiri
       texts.forEach((text, i) => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: blackSectionRef.current!,
-            scroller: scrollerRef.current!,
-            start: () => `top -${window.innerHeight * i}`,
-            end: () => `+=${window.innerHeight}`,
-            scrub: true,
-            toggleActions: 'play none reverse none',
-            invalidateOnRefresh: true,
-          },
-        });
-
-        tl.fromTo(
-          text,
-          { opacity: 0, x: '-100%' },
-          { opacity: 1, x: '0%', duration: 0.6, ease: 'power2.out' }
-        );
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: showcaseRef.current,
+              start: () => `top+=${i * window.innerHeight} top`,
+              end: () => `+=${window.innerHeight}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+          .fromTo(
+            text,
+            { opacity: 0.2, x: -40 },
+            { opacity: 1, x: 0, ease: 'none' }
+          );
       });
 
-      // Pin section
       ScrollTrigger.create({
-        trigger: blackSectionRef.current!,
-        scroller: scrollerRef.current!,
-        scrub: true,
-        pin: true,
+        trigger: showcaseRef.current,
         start: 'top top',
-        end: () => `+=${(panels.length + 1) * window.innerHeight}`,
+        end: () => `+=${panels.length * window.innerHeight}`,
+        pin: true,
         invalidateOnRefresh: true,
       });
-    }, 100); // Delay kecil untuk memastikan DOM selesai
+    });
 
-    return () => {
-      clearTimeout(timer);
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
+    return () => mm.revert();
   }, []);
 
   return (
-    <div className="h-screen overflow-hidden">
-      {/* SEMUA KONTEN HARUS ADA DI DALAM scrollerRef */}
-      <div ref={scrollerRef} className="h-full">
-        <div className="relative">
-          {/* Hero Section dengan LiquidChrome */}
-          <section className="relative h-screen bg-black">
-            <LiquidChrome
-              baseColor={[0.0, 0.0, 0.20]}
-              speed={0.8}
-              amplitude={0.7}
-              interactive={true}
-            />
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-white text-center z-10">
-              <h1 className="text-6xl md:text-9xl font-bold drop-shadow-2xl mb-4">CYBERSCAPE</h1>
-              <p className="text-xl md:text-2xl text-gray-300 drop-shadow-lg mb-2">
-                Where Digital Art Meets Craftsmanship
-              </p>
-              <p className="mt-8 text-lg drop-shadow-md animate-pulse">
-                Scroll Down to Explore ↓
-              </p>
-            </div>
-          </section>
+    <div className="bg-background">
+      {/* Hero */}
+      <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-background">
+        <LiquidChrome
+          baseColor={heroBaseColor}
+          speed={0.6}
+          amplitude={0.7}
+          interactive
+          className="absolute inset-0"
+          aria-hidden="true"
+        />
 
-          {/* Black Section (Pinned) - Product Showcase */}
-          <section
-            ref={blackSectionRef}
-            className="black-section relative h-screen flex items-center justify-center bg-black"
-          >
-            {/* Left Column: Text */}
-            <div className="w-1/2 px-8 text-left space-y-4">
-              {[
-                { text: 'Rings', color: 'text-blue-500' },
-                { text: 'Bracelets', color: 'text-red-500' },
-                { text: 'Necklaces', color: 'text-orange-500' },
-                { text: 'Key Chain', color: 'text-purple-600' },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  ref={(el) => { textRefs.current[index] = el; }}
-                  className={`text-5xl md:text-7xl font-black uppercase transition-opacity duration-300 ${item.color}`}
-                >
-                  {item.text}
-                </div>
-              ))}
-            </div>
+        {/* Contrast scrim so the headline always reads */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/45 to-background dark:from-background/60 dark:via-background/30" />
 
-            {/* Right Column: Panels */}
-            <div className="w-1/2 relative h-full overflow-hidden">
-              {[
-                { image: '/images/cincin-eyes.jpg' },
-                { image: '/images/gelang-butterfly.jpg' },
-                { image: '/images/kalung-sun.jpg' },
-                { image: '/images/keychain-1.jpg' },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  ref={(el) => { panelRefs.current[index] = el; }}
-                  className="absolute inset-0 bg-cover bg-center transition-width duration-1000"
-                  style={{
-                    zIndex: 4 - index,
-                    height: '100%',
-                    width: '100%',
-                    backgroundImage: item.image ? `url(${item.image})` : 'none',
-                  }}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Collections Grid Section */}
-          <CollectionsGrid />
+        <div className="relative z-10 flex flex-col items-center px-6 text-center">
+          <span className="text-xs font-medium uppercase tracking-[0.4em] text-primary">
+            Digital Art × Craftsmanship
+          </span>
+          <h1 className="mt-5 bg-gradient-to-b from-foreground to-foreground/50 bg-clip-text text-6xl font-bold tracking-tight text-transparent sm:text-8xl lg:text-9xl">
+            CYBERSCAPE
+          </h1>
+          <p className="mt-5 max-w-xl text-base text-muted sm:text-lg">
+            Where digital art meets handcrafted accessories. Explore pieces
+            designed for the future.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/shop" className={buttonStyles({ size: 'lg' })}>
+              Shop Collection
+            </Link>
+            <Link
+              href="#collections"
+              className={buttonStyles({ variant: 'outline', size: 'lg' })}
+            >
+              Explore
+            </Link>
+          </div>
         </div>
-      </div>
+
+        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-muted">
+          Scroll to explore ↓
+        </div>
+      </section>
+
+      {/* Desktop showcase (pinned) */}
+      <section
+        ref={showcaseRef}
+        className="relative hidden h-screen items-center justify-center overflow-hidden border-y border-border bg-background md:flex"
+      >
+        <div className="grid h-full w-full grid-cols-2">
+          <div className="flex flex-col justify-center gap-6 px-12 lg:px-20">
+            {showcaseItems.map((item, i) => (
+              <div
+                key={item.label}
+                ref={(el) => {
+                  textRefs.current[i] = el;
+                }}
+                className="text-5xl font-black uppercase tracking-tight text-foreground lg:text-7xl"
+              >
+                {item.label}
+              </div>
+            ))}
+          </div>
+
+          <div className="relative h-full overflow-hidden">
+            {showcaseItems.map((item, i) => (
+              <div
+                key={item.label}
+                ref={(el) => {
+                  panelRefs.current[i] = el;
+                }}
+                className="absolute inset-0 overflow-hidden"
+                style={{ zIndex: showcaseItems.length - i, width: '100%' }}
+              >
+                <Image
+                  src={item.image}
+                  alt={item.label}
+                  fill
+                  priority={i === 0}
+                  sizes="50vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-background/50 via-transparent to-transparent" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Mobile showcase */}
+      <section className="border-y border-border bg-background px-6 py-16 md:hidden">
+        <div className="grid grid-cols-2 gap-4">
+          {showcaseItems.map((item) => (
+            <Link
+              key={item.label}
+              href={`/shop?category=${encodeURIComponent(item.category)}`}
+              className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-border"
+            >
+              <Image
+                src={item.image}
+                alt={item.label}
+                fill
+                sizes="50vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <span className="absolute bottom-4 left-4 text-lg font-bold text-white">
+                {item.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <CollectionsGrid />
     </div>
   );
 }

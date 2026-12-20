@@ -1,54 +1,42 @@
-// src/app/layout.tsx
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Scrollbar from 'smooth-scrollbar';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ThemeProvider from "@/components/ThemeProvider";
 
-gsap.registerPlugin(ScrollTrigger);
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "CYBERSCAPE",
+  description: "Explore the digital frontier of handcrafted accessories.",
+};
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
-  const mainRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!mainRef.current) return;
-
-    const scrollbar = Scrollbar.init(document.body, { damping: 0.1 });
-
-    ScrollTrigger.scrollerProxy(document.body, {
-      scrollTop(value) {
-        if (arguments.length) { scrollbar.scrollTop = value as number; }
-        return scrollbar.scrollTop;
-      },
-      getBoundingClientRect() {
-        return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
-      },
-    });
-
-    scrollbar.addListener(ScrollTrigger.update);
-    ScrollTrigger.defaults({ scroller: document.body });
-
-    return () => {
-      ScrollTrigger.getAll().forEach(t => t.kill());
-      scrollbar.destroy();
-    };
-  }, []);
-
+}>) {
   return (
-    <html lang="en">
-      <body>
-        <Navbar />
-        {/* children (page.tsx) adalah konten utama, Footer di luar */}
-        {children}
-        <Footer />
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} bg-background font-sans text-foreground antialiased`}
+      >
+        <ThemeProvider>
+          <div className="flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

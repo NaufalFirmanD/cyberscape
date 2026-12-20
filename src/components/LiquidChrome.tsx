@@ -27,7 +27,8 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
     const container = containerRef.current;
     const renderer = new Renderer({ antialias: true });
     const gl = renderer.gl;
-    gl.clearColor(1, 1, 1, 1);
+    gl.clearColor(0.03, 0.02, 0.08, 1);
+    const allowAnimation = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const vertexShader = `
       attribute vec2 position;
@@ -101,6 +102,9 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
       resUniform[0] = gl.canvas.width;
       resUniform[1] = gl.canvas.height;
       resUniform[2] = gl.canvas.width / gl.canvas.height;
+      if (!allowAnimation) {
+        renderer.render({ scene: mesh });
+      }
     }
     window.addEventListener('resize', resize);
     resize();
@@ -131,18 +135,59 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
       container.addEventListener('touchmove', handleTouchMove);
     }
 
-    let animationId: number;
+    let animationId: number | null = null;
+    let isInView = true;
+
     function update(t: number) {
       animationId = requestAnimationFrame(update);
       program.uniforms.uTime.value = t * 0.001 * speed;
       renderer.render({ scene: mesh });
     }
-    animationId = requestAnimationFrame(update);
+
+    function start() {
+      if (!allowAnimation) return;
+      if (animationId === null && isInView && !document.hidden) {
+        animationId = requestAnimationFrame(update);
+      }
+    }
+
+    function stop() {
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        start();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        if (isInView) {
+          start();
+        } else {
+          stop();
+        }
+      },
+      { threshold: 0 }
+    );
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    observer.observe(container);
 
     container.appendChild(gl.canvas);
+    start();
 
     return () => {
-      cancelAnimationFrame(animationId);
+      stop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', resize);
       if (interactive) {
         container.removeEventListener('mousemove', handleMouseMove);

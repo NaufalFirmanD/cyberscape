@@ -11,13 +11,12 @@ export interface CartItem extends Product {
 interface CartState {
   items: CartItem[];
   addToCart: (product: Product) => void;
-  // Ubah tipe productId dari string | number menjadi number
-  removeFromCart: (productId: number) => void;
-  decreaseQuantity: (productId: number) => void; // Ubah tipe productId dari string | number menjadi number
+  removeFromCart: (productId: string) => void;
+  decreaseQuantity: (productId: string) => void;
   clearCart: () => void;
 }
 
-const createCartSlice: StateCreator<CartState> = (set, get) => ({
+const createCartSlice: StateCreator<CartState> = (set) => ({
   items: [],
 
   addToCart: (product: Product) =>
