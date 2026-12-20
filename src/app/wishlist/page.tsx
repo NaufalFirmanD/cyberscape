@@ -17,26 +17,26 @@ export default function WishlistPage() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <section className="min-h-screen bg-background pb-24 pt-32">
+    <section className="min-h-screen bg-background pb-16 pt-28 md:pb-24 md:pt-32">
       <Container>
         <PageHeader
           eyebrow="Wishlist"
           title="Favorit Anda"
           description="Simpan produk yang Anda sukai dan kembali lagi nanti."
-          className="mb-10"
+          className="mb-8 md:mb-10"
         />
 
         {!mounted ? (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-[4/5] animate-pulse rounded-2xl border border-border bg-surface"
+                className="aspect-[4/5] animate-pulse rounded-xl border border-border bg-surface sm:rounded-2xl"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center py-20 text-center">
+          <div className="flex flex-col items-center py-16 text-center sm:py-20">
             <div className="flex h-16 w-16 items-center justify-center rounded-full border border-border bg-surface">
               <Heart className="h-7 w-7 text-muted" />
             </div>
@@ -51,7 +51,7 @@ export default function WishlistPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {items.map((product) => (
               <ProductCard
                 key={product.id}

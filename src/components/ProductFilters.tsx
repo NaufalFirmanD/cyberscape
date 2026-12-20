@@ -23,7 +23,7 @@ function FilterSection({ title, children, defaultOpen = true }: FilterSectionPro
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between text-sm font-semibold text-foreground"
+        className="flex min-h-10 w-full items-center justify-between text-sm font-semibold text-foreground"
       >
         {title}
         <ChevronDown
@@ -84,7 +84,7 @@ export default function FiltersPanel({
           return (
             <label
               key={category.value}
-              className="flex cursor-pointer items-center gap-3 text-sm"
+              className="flex min-h-10 cursor-pointer items-center gap-3 py-1.5 text-sm"
             >
               <input
                 type="checkbox"
@@ -109,7 +109,7 @@ export default function FiltersPanel({
         {PRICE_RANGES.map((range) => (
           <label
             key={range.value}
-            className="flex cursor-pointer items-center gap-3 text-sm"
+            className="flex min-h-10 cursor-pointer items-center gap-3 py-1.5 text-sm"
           >
             <input
               type="radio"

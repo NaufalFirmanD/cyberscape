@@ -1,8 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Heart, Search, ShoppingBag } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  ChevronRight,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { useCartStore } from '@/stores/cartStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
@@ -10,17 +17,35 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const { items } = useCartStore();
   const wishlistItems = useWishlistStore((state) => state.items);
 
   const [isMounted, setIsMounted] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  // Close the mobile menu with Escape.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
 
   // Hide on scroll down, reveal on scroll up. Threshold avoids jitter.
   useEffect(() => {
@@ -57,19 +82,34 @@ export default function Navbar() {
     event.preventDefault();
     const query = searchValue.trim();
     router.push(query ? `/shop?q=${encodeURIComponent(query)}` : '/shop');
-    setIsSearchOpen(false);
+    setIsMenuOpen(false);
   };
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-background/80 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
-        isVisible ? 'translate-y-0' : '-translate-y-full'
+        isVisible || isMenuOpen ? 'translate-y-0' : '-translate-y-full'
       }`}
     >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 md:px-8">
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          className="-ml-2 rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-foreground lg:hidden"
+        >
+          {isMenuOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
+        </button>
+
         <Link
           href="/"
-          className="shrink-0 text-lg font-bold tracking-[0.2em] text-foreground transition-colors hover:text-primary"
+          className="shrink-0 text-base font-bold tracking-[0.12em] text-foreground transition-colors hover:text-primary sm:text-lg sm:tracking-[0.2em]"
         >
           CYBER<span className="text-primary">SCAPE</span>
         </Link>
@@ -86,7 +126,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
           <form onSubmit={handleSearch} className="relative hidden sm:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
@@ -101,15 +141,6 @@ export default function Navbar() {
               spellCheck="false"
             />
           </form>
-
-          <button
-            type="button"
-            aria-label="Search"
-            onClick={() => setIsSearchOpen((open) => !open)}
-            className="rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-foreground sm:hidden"
-          >
-            <Search className="h-5 w-5" />
-          </button>
 
           <ThemeToggle />
 
@@ -141,27 +172,44 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile search row */}
-      {isSearchOpen && (
-        <form
-          onSubmit={handleSearch}
-          className="border-t border-border px-6 py-3 sm:hidden"
+      {/* Mobile / tablet menu */}
+      {isMenuOpen && (
+        <div
+          id="mobile-menu"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background/95 backdrop-blur-xl lg:hidden"
         >
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              aria-label="Search products"
-              placeholder="Search products"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              autoFocus
-              className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              autoComplete="off"
-              spellCheck="false"
-            />
+          <div className="mx-auto max-w-7xl px-4 pb-4 pt-3 sm:px-6 md:px-8">
+            {/* On >= sm the header search input is already visible. */}
+            <form onSubmit={handleSearch} className="relative mb-2 sm:hidden">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <input
+                type="search"
+                aria-label="Search products"
+                placeholder="Search products"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                className="w-full rounded-full border border-border bg-surface py-2.5 pl-9 pr-4 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck="false"
+              />
+            </form>
+
+            <nav className="flex flex-col">
+              {navLinks.map(({ href, label }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-center justify-between rounded-xl px-2 py-3 text-[15px] font-medium text-foreground/90 transition-colors hover:bg-surface active:bg-surface"
+                >
+                  {label}
+                  <ChevronRight className="h-4 w-4 text-muted" />
+                </Link>
+              ))}
+            </nav>
           </div>
-        </form>
+        </div>
       )}
     </header>
   );

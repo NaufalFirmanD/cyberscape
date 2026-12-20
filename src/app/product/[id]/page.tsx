@@ -30,8 +30,8 @@ export default async function ProductDetailPage({
   } catch (err) {
     console.error('Error fetching product: ', err);
     return (
-      <section className="flex min-h-screen items-center justify-center bg-background px-6">
-        <p className="text-lg text-danger">
+      <section className="flex min-h-screen items-center justify-center bg-background px-4 sm:px-6">
+        <p className="text-center text-base text-danger sm:text-lg">
           Failed to load product details. Please try again later.
         </p>
       </section>
@@ -43,18 +43,18 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <section className="min-h-screen bg-background pb-24 pt-32">
+    <section className="min-h-screen bg-background pb-16 pt-28 md:pb-24 md:pt-32">
       <Container>
         <Link
           href="/shop"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-foreground md:mb-8"
         >
           &larr; Back to shop
         </Link>
 
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-14">
           {/* Product image */}
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-surface">
+          <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-surface sm:rounded-2xl">
             <Image
               src={product.image}
               alt={product.name}
@@ -70,23 +70,23 @@ export default async function ProductDetailPage({
             <span className="text-xs font-medium uppercase tracking-[0.3em] text-primary">
               {product.category}
             </span>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:mt-3 sm:text-4xl md:text-5xl">
               {product.name}
             </h1>
-            <div className="mt-4 flex items-center gap-3">
-              <p className="text-2xl font-semibold text-foreground">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p className="text-xl font-semibold text-foreground sm:text-2xl">
                 Rp {product.price.toLocaleString('id-ID')}
               </p>
               <WishlistButton product={product} />
             </div>
 
-            <p className="mt-6 leading-relaxed text-muted">{product.description}</p>
+            <p className="mt-5 text-sm leading-relaxed text-muted sm:mt-6 sm:text-base">{product.description}</p>
 
-            <div className="mt-8 border-t border-border pt-8">
+            <div className="mt-6 border-t border-border pt-6 sm:mt-8 sm:pt-8">
               <AddToCartButton product={product} />
             </div>
 
-            <div className="mt-8 grid gap-3 text-sm text-muted">
+            <div className="mt-6 grid gap-2.5 text-xs text-muted sm:mt-8 sm:gap-3 sm:text-sm">
               <p>✦ Handcrafted with premium materials</p>
               <p>✦ Free shipping on all orders</p>
               <p>✦ Secure checkout</p>

@@ -14,10 +14,10 @@ export default function ComingSoon({
   description = 'Halaman ini sedang kami siapkan. Sementara itu, jelajahi koleksi kami.',
 }: ComingSoonProps) {
   return (
-    <section className="flex min-h-screen items-center bg-background pb-24 pt-32">
+    <section className="flex min-h-screen items-center bg-background pb-16 pt-28 md:pb-24 md:pt-32">
       <Container>
         <PageHeader eyebrow="Coming Soon" title={title} description={description} />
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link href="/shop" className={buttonStyles()}>
             Explore Shop
           </Link>

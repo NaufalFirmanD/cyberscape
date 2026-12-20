@@ -27,11 +27,11 @@ export default function PageHeader({
           {eyebrow}
         </span>
       )}
-      <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-6xl">
+      <h1 className="break-words text-3xl font-semibold tracking-tight text-foreground sm:text-4xl md:text-6xl">
         {title}
       </h1>
       {description && (
-        <p className="max-w-2xl text-base leading-relaxed text-muted md:text-lg">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base md:text-lg">
           {description}
         </p>
       )}

@@ -51,7 +51,7 @@ export default function AddToCartButton({ product }: AddToCartButtonProps) {
       </button>
 
       {showNotification && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-surface-elevated px-5 py-3 text-sm text-foreground shadow-2xl">
+        <div className="fixed inset-x-4 bottom-4 z-50 rounded-xl border border-border bg-surface-elevated px-4 py-3 text-center text-sm text-foreground shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:px-5 sm:text-left">
           <span className="font-medium">{product.name}</span> added to cart!
         </div>
       )}

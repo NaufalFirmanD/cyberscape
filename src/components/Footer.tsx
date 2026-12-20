@@ -42,11 +42,11 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-background">
-      <Container className="py-12">
-        <div className="mb-10 grid grid-cols-1 gap-8 md:grid-cols-4">
+      <Container className="py-10 md:py-12">
+        <div className="mb-8 grid grid-cols-1 gap-8 md:mb-10 md:grid-cols-4">
           {/* Brand + newsletter */}
           <div className="space-y-4 md:col-span-2">
-            <h3 className="text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+            <h3 className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
               CYBERSCAPE
             </h3>
             <p className="max-w-md text-sm leading-relaxed text-muted">
@@ -62,7 +62,7 @@ export default function Footer() {
                   type="email"
                   aria-label="Email address"
                   placeholder="Enter your email"
-                  className="flex-1 rounded-l-lg border border-border bg-surface px-4 py-2 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none"
+                  className="min-w-0 flex-1 rounded-l-lg border border-border bg-surface px-4 py-2 text-sm text-foreground placeholder:text-muted transition-colors focus:border-primary focus:outline-none"
                 />
                 <button
                   type="submit"

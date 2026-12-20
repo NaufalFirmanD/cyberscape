@@ -108,31 +108,38 @@ export default function HomePage() {
         {/* Contrast scrim so the headline always reads */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/45 to-background dark:from-background/60 dark:via-background/30" />
 
-        <div className="relative z-10 flex flex-col items-center px-6 text-center">
-          <span className="text-xs font-medium uppercase tracking-[0.4em] text-primary">
+        <div className="relative z-10 flex w-full flex-col items-center px-4 text-center sm:px-6">
+          <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-primary sm:text-xs sm:tracking-[0.4em]">
             Digital Art × Craftsmanship
           </span>
-          <h1 className="mt-5 bg-gradient-to-b from-foreground to-foreground/50 bg-clip-text text-6xl font-bold tracking-tight text-transparent sm:text-8xl lg:text-9xl">
+          <h1 className="mt-4 bg-gradient-to-b from-foreground to-foreground/50 bg-clip-text text-[12.5vw] font-bold leading-[0.95] tracking-tight text-transparent sm:mt-5 sm:text-7xl md:text-8xl lg:text-9xl">
             CYBERSCAPE
           </h1>
-          <p className="mt-5 max-w-xl text-base text-muted sm:text-lg">
+          <p className="mt-4 max-w-md text-sm text-muted sm:mt-5 sm:max-w-xl sm:text-base md:text-lg">
             Where digital art meets handcrafted accessories. Explore pieces
             designed for the future.
           </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/shop" className={buttonStyles({ size: 'lg' })}>
+          <div className="mt-8 flex w-full max-w-xs flex-col gap-3 sm:mt-9 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center">
+            <Link
+              href="/shop"
+              className={buttonStyles({ size: 'lg', className: 'w-full sm:w-auto' })}
+            >
               Shop Collection
             </Link>
             <Link
               href="#collections"
-              className={buttonStyles({ variant: 'outline', size: 'lg' })}
+              className={buttonStyles({
+                variant: 'outline',
+                size: 'lg',
+                className: 'w-full sm:w-auto',
+              })}
             >
               Explore
             </Link>
           </div>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-muted">
+        <div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap text-[10px] uppercase tracking-[0.25em] text-muted sm:bottom-8 sm:text-xs sm:tracking-[0.3em]">
           Scroll to explore ↓
         </div>
       </section>
@@ -183,13 +190,13 @@ export default function HomePage() {
       </section>
 
       {/* Mobile showcase */}
-      <section className="border-y border-border bg-background px-6 py-16 md:hidden">
-        <div className="grid grid-cols-2 gap-4">
+      <section className="border-y border-border bg-background px-4 py-12 sm:px-6 sm:py-16 md:hidden">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {showcaseItems.map((item) => (
             <Link
               key={item.label}
               href={`/shop?category=${encodeURIComponent(item.category)}`}
-              className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-border"
+              className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-border sm:aspect-[3/4] sm:rounded-2xl"
             >
               <Image
                 src={item.image}
@@ -199,7 +206,7 @@ export default function HomePage() {
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <span className="absolute bottom-4 left-4 text-lg font-bold text-white">
+              <span className="absolute bottom-3 left-3 text-base font-bold text-white sm:bottom-4 sm:left-4 sm:text-lg">
                 {item.label}
               </span>
             </Link>

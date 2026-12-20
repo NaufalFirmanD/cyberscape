@@ -19,15 +19,15 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-background px-6 pt-16">
+      <section className="flex min-h-screen items-center justify-center bg-background px-4 pb-16 pt-28 sm:px-6">
         <div className="text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-border bg-surface">
             <ShoppingBag className="h-7 w-7 text-muted" />
           </div>
-          <h1 className="mt-6 text-3xl font-semibold text-foreground">
+          <h1 className="mt-6 text-2xl font-semibold text-foreground sm:text-3xl">
             Keranjang Kosong
           </h1>
-          <p className="mt-2 text-muted">
+          <p className="mt-2 text-sm text-muted sm:text-base">
             Sepertinya Anda belum menambahkan apa pun ke keranjang.
           </p>
           <Link
@@ -42,13 +42,13 @@ export default function CartPage() {
   }
 
   return (
-    <section className="min-h-screen bg-background pb-24 pt-32">
+    <section className="min-h-screen bg-background pb-16 pt-28 md:pb-24 md:pt-32">
       <Container>
         <PageHeader
           eyebrow="Cart"
           title="Keranjang Belanja"
           description="Tinjau pesanan Anda sebelum melanjutkan ke pembayaran."
-          className="mb-10"
+          className="mb-8 md:mb-10"
         />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -59,14 +59,14 @@ export default function CartPage() {
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:rounded-2xl sm:p-5"
                 >
-                  <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-elevated sm:w-28">
+                  <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-surface-elevated sm:aspect-auto sm:h-28 sm:w-28">
                     <Image
                       src={item.image}
                       alt={item.name}
                       fill
-                      sizes="112px"
+                      sizes="(max-width: 640px) 90vw, 112px"
                       className="object-cover"
                     />
                   </div>
@@ -89,12 +89,12 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                       <div className="inline-flex items-center rounded-full border border-border">
                         <button
                           type="button"
                           onClick={() => decreaseQuantity(item.id)}
-                          className="rounded-l-full p-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                          className="rounded-l-full p-2.5 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
                           aria-label={`Kurangi jumlah ${item.name}`}
                         >
                           <Minus size={16} />
@@ -105,7 +105,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => addToCart(item)}
-                          className="rounded-r-full p-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                          className="rounded-r-full p-2.5 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
                           aria-label={`Tambah jumlah ${item.name}`}
                         >
                           <Plus size={16} />
@@ -129,7 +129,7 @@ export default function CartPage() {
 
           {/* Order summary */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 rounded-2xl border border-border bg-surface p-6">
+            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:sticky lg:top-24">
               <h2 className="border-b border-border pb-4 text-lg font-semibold text-foreground">
                 Ringkasan Pesanan
               </h2>
